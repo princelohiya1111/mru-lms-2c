@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRU LMS</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Notification System -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Theme Toggle -->
+    <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle Dark/Light Mode">
+        <i class="fa-solid fa-sun"></i>
+        <i class="fa-solid fa-moon"></i>
+    </button>
+
+    <!-- Modals -->
+    <!-- Borrow Book Modal -->
+    <div id="borrow-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-modal" aria-label="Close modal">&times;</span>
+            <h2>Borrow Book</h2>
+            <p id="borrow-book-title" class="modal-subtitle"></p>
+            <form id="borrow-form">
+                <input type="hidden" id="borrow-book-id">
+                <div class="form-group">
+                    <label for="borrow-deadline">Return Due Date</label>
+                    <input type="date" id="borrow-deadline" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Confirm Borrow</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Book Modal -->
+    <div id="edit-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-modal" aria-label="Close modal">&times;</span>
+            <h2>Edit Book</h2>
+            <form id="edit-book-form">
+                <input type="hidden" id="edit-book-id">
+                <div class="form-group">
+                    <label for="edit-title">Title</label>
+                    <input type="text" id="edit-title" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-author">Author</label>
+                    <input type="text" id="edit-author" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-category">Category</label>
+                    <select id="edit-category" required>
+                        <option value="" disabled>Select Category</option>
+                        <option value="Fiction">Fiction</option>
+                        <option value="Non Fiction">Non Fiction</option>
+                        <option value="Science">Science</option>
+                        <option value="History">History</option>
+                        <option value="Geography">Geography</option>
+                        <option value="Technology">Technology</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container">
+
+        <!-- ==============================
+             AUTHENTICATION VIEW 
+             ============================== -->
+        <main id="auth-view" class="view active">
+            <div class="auth-wrapper glass-panel">
+                <div class="auth-header">
+                    <i class="fa-solid fa-book-open-reader logo-icon"></i>
+                    <h1>MRU LMS</h1>
+                    <p>Manage knowledge efficiently</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-target="login-user">User Login</button>
+                    <button class="tab-btn" data-target="signup-user">User Signup</button>
+                    <button class="tab-btn" data-target="login-admin">Admin Login</button>
+                </div>
+
+                <!-- User Login Form -->
+                <form id="form-login-user" class="auth-form active">
+                    <div class="form-group">
+                        <label for="ul-username"><i class="fa-solid fa-user"></i> Username</label>
+                        <input type="text" id="ul-username" placeholder="Enter username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ul-password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="ul-password" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Sign In</button>
+                </form>
+
+                <!-- User Signup Form -->
+                <form id="form-signup-user" class="auth-form hidden">
+                    <div class="form-group">
+                        <label for="us-username"><i class="fa-solid fa-user"></i> Username</label>
+                        <input type="text" id="us-username" placeholder="Choose a username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="us-password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="us-password" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+                </form>
+
+                <!-- Admin Login Form -->
+                <form id="form-login-admin" class="auth-form hidden">
+                    <div class="alert alert-info">
+                        <strong>Demo:</strong> Use <code>admin</code> / <code>admin123</code>
+                    </div>
+                    <div class="form-group">
+                        <label for="al-username"><i class="fa-solid fa-user-shield"></i> Admin Username</label>
+                        <input type="text" id="al-username" placeholder="Enter admin username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="al-password"><i class="fa-solid fa-lock"></i> Password</label>
+                        <input type="password" id="al-password" placeholder="Enter admin password" required>
+                    </div>
+                    <button type="submit" class="btn btn-admin btn-block">Admin Login</button>
+                </form>
+            </div>
+        </main>
+
+        <!-- ==============================
+             ADMIN DASHBOARD VIEW
+             ============================== -->
+        <main id="admin-view" class="view hidden dashboard-layout">
+            <aside class="sidebar glass-panel">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-crown logo-icon"></i>
+                    <h2>Admin Panel</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <button class="nav-btn active" data-target="admin-overview"><i class="fa-solid fa-chart-pie"></i> Overview</button>
+                    <button class="nav-btn" data-target="admin-books"><i class="fa-solid fa-book"></i> Manage Books</button>
+                    <button class="nav-btn" data-target="admin-borrowed"><i class="fa-solid fa-book-reader"></i> Borrowed Logs</button>
+                </nav>
+                <div class="sidebar-footer">
+                    <button class="btn btn-outline btn-logout"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </aside>
+            
+            <section class="dashboard-content">
+                <header class="content-header">
+                    <h1 id="admin-page-title">Dashboard Overview</h1>
+                    <div class="user-badge glass-badge">
+                        <i class="fa-solid fa-user-shield"></i> Admin
+                    </div>
+                </header>
+
+                <div class="tab-content-container">
+                    <!-- Admin Overview Tab -->
+                    <div id="admin-overview" class="tab-pane active">
+                        <div class="stats-grid">
+                            <div class="stat-card glass-panel gradient-1">
+                                <div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div>
+                                <div class="stat-info">
+                                    <h3>Total Books</h3>
+                                    <p id="stat-total-books">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-panel gradient-2">
+                                <div class="stat-icon"><i class="fa-solid fa-swatchbook"></i></div>
+                                <div class="stat-info">
+                                    <h3>Total Issued</h3>
+                                    <p id="stat-issued-books">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-panel gradient-3">
+                                <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+                                <div class="stat-info">
+                                    <h3>Available</h3>
+                                    <p id="stat-available-books">0</p>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-panel gradient-4">
+                                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                                <div class="stat-info">
+                                    <h3>Active Users</h3>
+                                    <p id="stat-active-users">0</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Books Management Tab -->
+                    <div id="admin-books" class="tab-pane hidden">
+                        <div class="panel glass-panel">
+                            <div class="panel-header">
+                                <h2>Add New Book</h2>
+                            </div>
+                            <form id="add-book-form" class="inline-form">
+                                <div class="form-group">
+                                    <input type="text" id="add-title" placeholder="Book Title" required>
+                                </div>
+                                <div class="form-group">
+                                    <input type="text" id="add-author" placeholder="Author Name" required>
+                                </div>
+                                <div class="form-group">
+                                    <select id="add-category" required>
+                                        <option value="" disabled selected>Category</option>
+                                        <option value="Fiction">Fiction</option>
+                                        <option value="Non Fiction">Non Fiction</option>
+                                        <option value="Science">Science</option>
+                                        <option value="History">History</option>
+                                        <option value="Geography">Geography</option>
+                                        <option value="Technology">Technology</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> Add Book</button>
+                            </form>
+                        </div>
+
+                        <div class="panel glass-panel mt-20">
+                            <div class="panel-header flex-between">
+                                <h2>All Books</h2>
+                                <div class="filter-controls">
+                                    <div class="search-box">
+                                        <i class="fa-solid fa-search"></i>
+                                        <input type="text" id="admin-search-book" placeholder="Search books...">
+                                    </div>
+                                    <select id="admin-filter-category" class="category-filter">
+                                        <option value="">All Categories</option>
+                                        <option value="Fiction">Fiction</option>
+                                        <option value="Non Fiction">Non Fiction</option>
+                                        <option value="Science">Science</option>
+                                        <option value="History">History</option>
+                                        <option value="Geography">Geography</option>
+                                        <option value="Technology">Technology</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>Title</th>
+                                            <th>Author</th>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-books-table-body">
+                                        <!-- Books rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Admin Borrowed Logs Tab -->
+                    <div id="admin-borrowed" class="tab-pane hidden">
+                        <div class="panel glass-panel">
+                            <div class="panel-header">
+                                <h2>Borrowed Books Log</h2>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Book Title</th>
+                                            <th>Borrowed By</th>
+                                            <th>Borrow Date</th>
+                                            <th>Due Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-borrowed-table-body">
+                                        <!-- Borrow logs rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ==============================
+             USER DASHBOARD VIEW
+             ============================== -->
+        <main id="user-view" class="view hidden dashboard-layout">
+            <aside class="sidebar glass-panel">
+                <div class="sidebar-header">
+                    <i class="fa-solid fa-user-astronaut logo-icon"></i>
+                    <h2>User Portal</h2>
+                </div>
+                <nav class="sidebar-nav">
+                    <button class="nav-btn active" data-target="user-library"><i class="fa-solid fa-book-open"></i> Explore Library</button>
+                    <button class="nav-btn" data-target="user-mybooks"><i class="fa-solid fa-bookmark"></i> My Borrowed Books</button>
+                </nav>
+                <div class="sidebar-footer">
+                    <div class="user-limits">
+                        <p>Limit: <span id="user-limit-count">0</span>/3 books</p>
+                        <div class="progress-bar"><div id="user-limit-progress" class="progress-fill"></div></div>
+                    </div>
+                    <button class="btn btn-outline btn-logout"><i class="fa-solid fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </aside>
+
+            <section class="dashboard-content">
+                <header class="content-header">
+                    <h1 id="user-page-title">Explore Library</h1>
+                    <div class="user-badge glass-badge">
+                        <i class="fa-solid fa-user"></i> <span id="display-username">User</span>
+                    </div>
+                </header>
+
+                <div class="tab-content-container">
+                    <!-- User Library Tab -->
+                    <div id="user-library" class="tab-pane active">
+                        <div class="panel glass-panel mb-20">
+                            <div class="search-hero">
+                                <h2>Find Your Next Great Read</h2>
+                                <div class="filter-controls search-hero-filters">
+                                    <div class="search-box large">
+                                        <i class="fa-solid fa-search"></i>
+                                        <input type="text" id="user-search-book" placeholder="Search by title or author...">
+                                    </div>
+                                    <select id="user-filter-category" class="category-filter large-filter">
+                                        <option value="">All Categories</option>
+                                        <option value="Fiction">Fiction</option>
+                                        <option value="Non Fiction">Non Fiction</option>
+                                        <option value="Science">Science</option>
+                                        <option value="History">History</option>
+                                        <option value="Geography">Geography</option>
+                                        <option value="Technology">Technology</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="books-grid" id="user-books-grid">
+                            <!-- Books rendered as cards dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- User My Books Tab -->
+                    <div id="user-mybooks" class="tab-pane hidden">
+                        <div id="deadline-alerts-container" class="mb-20">
+                            <!-- Deadline alerts injected here -->
+                        </div>
+
+                        <div class="panel glass-panel">
+                            <div class="panel-header">
+                                <h2>Currently Borrowed</h2>
+                            </div>
+                            <div class="table-responsive">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Book Title</th>
+                                            <th>Author</th>
+                                            <th>Borrowed On</th>
+                                            <th>Due Date</th>
+                                            <th>Days Left</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="user-borrowed-table-body">
+                                        <!-- User's borrowed books -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
